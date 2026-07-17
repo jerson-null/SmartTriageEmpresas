@@ -1,0 +1,58 @@
+services:
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # PostgreSQL
+  # ─────────────────────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: helpdesk_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init_db.sql:/docker-entrypoint-initdb.d/init_db.sql:ro   # se ejecuta automáticamente al crear el contenedor
+    ports:
+      - "5432:5432"    # expuesto al host para que pgAdmin (en otro contenedor) pueda conectarse
+    networks:
+      - helpdesk_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # FastAPI
+  # ─────────────────────────────────────────────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: helpdesk_api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy   # espera que Postgres esté listo antes de arrancar
+    networks:
+      - helpdesk_net
+    volumes:
+      - ./app:/app/app   # hot-reload: cambios en código reflejan sin rebuild
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Volúmenes y redes
+# ─────────────────────────────────────────────────────────────────────────────
+volumes:
+  postgres_data:
+
+networks:
+  helpdesk_net:
+    driver: bridge
