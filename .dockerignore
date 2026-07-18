@@ -13,6 +13,9 @@ build/
 .git/
 .gitignore
 *.md
-*.sql
 docker-compose.yml
 Dockerfile
+Dockerfile.frontend
+
+# Frontend: excluir node_modules (se instalan durante el build)
+frontend/node_modules/

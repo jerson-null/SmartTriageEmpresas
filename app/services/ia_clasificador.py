@@ -151,7 +151,7 @@ async def clasificar_ticket(descripcion: str) -> dict:
     """
     try:
         genai.configure(api_key=settings.GEMINI_API_KEY)
-        model = genai.GenerativeModel("gemini-3.1-flash-lite")
+        model = genai.GenerativeModel("gemini-1.5-flash")
 
         prompt = PROMPT_TEMPLATE.format(descripcion=descripcion)
         response = await model.generate_content_async(prompt)

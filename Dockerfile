@@ -22,10 +22,10 @@ WORKDIR /app
 COPY --from=builder /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages
 COPY --from=builder /usr/local/bin /usr/local/bin
 
-# Copiar código fuente
+# Copiar código fuente (NO copiar .env — los secretos vienen por variables de entorno)
 COPY app/ ./app/
-COPY .env .env
 
 EXPOSE 8000
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+# Sin --reload en producción
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

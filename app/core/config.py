@@ -11,9 +11,9 @@ class Settings(BaseSettings):
     POSTGRES_DB: str = ""
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=".env",          # usado en desarrollo local; ignorado si el archivo no existe
         env_file_encoding="utf-8",
-        extra="ignore",   # ignora cualquier variable extra del .env sin lanzar error
+        extra="ignore",           # ignora cualquier variable extra del .env sin lanzar error
     )
 
 
