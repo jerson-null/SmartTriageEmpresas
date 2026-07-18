@@ -84,10 +84,10 @@ class Ticket(Base):
     numeroTicket     = Column(String(20), unique=True)
     fechaCreacion    = Column(TIMESTAMP, nullable=False, server_default=func.now())
     fechaActualizado = Column(TIMESTAMP, nullable=False, server_default=func.now(), onupdate=func.now())
-    prioridad        = Column(SAEnum(PrioridadEnum, name="prioridad_enum", create_type=False), nullable=False, default=PrioridadEnum.BAJA)
+    prioridad        = Column(SAEnum(PrioridadEnum, name="prioridad_enum", create_type=True), nullable=False, default=PrioridadEnum.BAJA)
     nivelDeConfianza = Column(Numeric(5, 2))
     justificacionIA  = Column(Text)
-    estado           = Column(SAEnum(EstadoEnum, name="estado_enum", create_type=False), nullable=False, default=EstadoEnum.ABIERTO)
+    estado           = Column(SAEnum(EstadoEnum, name="estado_enum", create_type=True), nullable=False, default=EstadoEnum.ABIERTO)
 
     usuario   = relationship("Usuario",  back_populates="tickets_reportados", foreign_keys=[idUsuario])
     soporte   = relationship("Soporte",  back_populates="tickets")
@@ -103,8 +103,8 @@ class HistorialTicket(Base):
     idHistorial    = Column(Integer, primary_key=True, autoincrement=True)
     idTicket       = Column(Integer, ForeignKey("Ticket.idTicket", ondelete="CASCADE"), nullable=False)
     idUsuario      = Column(Integer, ForeignKey("Usuario.idUsuario"), nullable=False)
-    estadoAnterior = Column(SAEnum(EstadoEnum, name="estado_enum", create_type=False), nullable=False)
-    estadoNuevo    = Column(SAEnum(EstadoEnum, name="estado_enum", create_type=False), nullable=False)
+    estadoAnterior = Column(SAEnum(EstadoEnum, name="estado_enum", create_type=True), nullable=False)
+    estadoNuevo    = Column(SAEnum(EstadoEnum, name="estado_enum", create_type=True), nullable=False)
     fechaCambio    = Column(TIMESTAMP, nullable=False, server_default=func.now())
 
     ticket  = relationship("Ticket",  back_populates="historial")
